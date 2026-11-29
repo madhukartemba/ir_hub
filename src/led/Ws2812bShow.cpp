@@ -79,14 +79,15 @@ IRAM_ATTR bool sendFrame(uint32_t mask, const uint8_t* p, const uint8_t* end) {
 
 }  // namespace
 
-extern "C" void __real_espShow(uint16_t pin, uint8_t* pixels, uint32_t numBytes, uint8_t type);
-
 // Called by Adafruit_NeoPixel::show() with interrupts already masked.
+//
+// Only 800 kHz strips on GPIO0–15 (every IR Hub variant: GPIO13). Not calling
+// the original espShow lets the linker drop it, which keeps IRAM — and so the
+// IRAM heap the OTA download's 16 KB TLS buffer lives in — at its old size.
 extern "C" IRAM_ATTR void __wrap_espShow(uint16_t pin, uint8_t* pixels, uint32_t numBytes,
-                                         uint8_t type) {
-    if (pin >= 16 || !type) {  // GPIO16 / 400 kHz strips: keep Adafruit's path
-        __real_espShow(pin, pixels, numBytes, type);
-        return;
+                                         uint8_t /*is800KHz*/) {
+    if (pin >= 16) {
+        return;  // GPIO16 isn't on the W1TS/W1TC registers
     }
     const uint32_t mask = 1UL << pin;
     for (int attempt = 0; attempt < kAttempts; ++attempt) {
@@ -94,9 +95,12 @@ extern "C" IRAM_ATTR void __wrap_espShow(uint16_t pin, uint8_t* pixels, uint32_t
             return;
         }
         // Hold low past the reset time so the LEDs latch, then start over.
+        // An interrupt here only lengthens the low, so let Wi-Fi run meanwhile.
+        const uint32_t saved = xt_rsil(0);
         const uint32_t t = cycles();
         while ((cycles() - t) < kLatch) {
         }
+        xt_wsr_ps(saved);
     }
 }
 

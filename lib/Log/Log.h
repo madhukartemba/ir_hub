@@ -3,6 +3,8 @@
 #include <Arduino.h>
 
 // Stack-only logging; gate with LOGGING_ENABLED and MIN_LOG_LEVEL.
+// Format strings must be literals: they're kept in flash (PSTR), not RAM, since
+// constant data on the ESP8266 otherwise sits in the scarce DRAM heap region.
 #ifndef LOGGING_ENABLED
 #  define LOGGING_ENABLED 1
 #endif
@@ -20,15 +22,16 @@
 
 namespace ir_hub_log {
 
+// level and fmt point into flash.
 inline void emit(const char* level, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
 
 inline void emit(const char* level, const char* fmt, ...) {
     char buf[192];
     va_list args;
     va_start(args, fmt);
-    int n = vsnprintf(buf, sizeof(buf), fmt, args);
+    int n = vsnprintf_P(buf, sizeof(buf), fmt, args);
     va_end(args);
-    Serial.print(level);
+    Serial.print(FPSTR(level));
     if (n < 0) {
         Serial.println(F("<log fmt error>"));
         return;
@@ -41,25 +44,25 @@ inline void emit(const char* level, const char* fmt, ...) {
 }  // namespace ir_hub_log
 
 #  if MIN_LOG_LEVEL <= LOG_LEVEL_DEBUG
-#    define LOG_DEBUG(fmt, ...) ::ir_hub_log::emit("[DEBUG] ", fmt, ##__VA_ARGS__)
+#    define LOG_DEBUG(fmt, ...) ::ir_hub_log::emit(PSTR("[DEBUG] "), PSTR(fmt), ##__VA_ARGS__)
 #  else
 #    define LOG_DEBUG(...) ((void)0)
 #  endif
 
 #  if MIN_LOG_LEVEL <= LOG_LEVEL_INFO
-#    define LOG_INFO(fmt, ...)  ::ir_hub_log::emit("[INFO] ",  fmt, ##__VA_ARGS__)
+#    define LOG_INFO(fmt, ...)  ::ir_hub_log::emit(PSTR("[INFO] "), PSTR(fmt), ##__VA_ARGS__)
 #  else
 #    define LOG_INFO(...) ((void)0)
 #  endif
 
 #  if MIN_LOG_LEVEL <= LOG_LEVEL_WARN
-#    define LOG_WARN(fmt, ...)  ::ir_hub_log::emit("[WARN] ",  fmt, ##__VA_ARGS__)
+#    define LOG_WARN(fmt, ...)  ::ir_hub_log::emit(PSTR("[WARN] "), PSTR(fmt), ##__VA_ARGS__)
 #  else
 #    define LOG_WARN(...) ((void)0)
 #  endif
 
 #  if MIN_LOG_LEVEL <= LOG_LEVEL_ERROR
-#    define LOG_ERROR(fmt, ...) ::ir_hub_log::emit("[ERROR] ", fmt, ##__VA_ARGS__)
+#    define LOG_ERROR(fmt, ...) ::ir_hub_log::emit(PSTR("[ERROR] "), PSTR(fmt), ##__VA_ARGS__)
 #  else
 #    define LOG_ERROR(...) ((void)0)
 #  endif

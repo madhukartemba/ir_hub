@@ -2,6 +2,7 @@
 
 #include "BootSafety.h"
 #include "OtaDownloaderMode.h"
+#include "OtaReport.h"
 #include "PendingOta.h"
 #include "UserPrefs.h"
 #include "config.h"
@@ -166,6 +167,21 @@ void setup() {
     }
 
     Serial.begin(115200);
+
+    ota_report::Report otaReport{};
+    if (ota_report::take(otaReport)) {
+        if (otaReport.stage == (uint8_t)ota_report::Stage::OK) {
+            LOG_INFO("[OTA] Last update installed (attempts=%u heap start=%u min=%u iram=%u)",
+                     otaReport.attempts, otaReport.heapStart, otaReport.heapMin,
+                     otaReport.iramFree);
+        } else {
+            LOG_WARN("[OTA] Last update failed at %s (detail=%d attempts=%u heap start=%u "
+                     "min=%u iram=%u)",
+                     ota_report::stageName(otaReport.stage), otaReport.detail,
+                     otaReport.attempts, otaReport.heapStart, otaReport.heapMin,
+                     otaReport.iramFree);
+        }
+    }
 
     uint16_t bootFailures = boot_safety::registerBootAttempt();
     if (bootFailures > 0) {

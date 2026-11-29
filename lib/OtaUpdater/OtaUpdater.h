@@ -91,6 +91,11 @@ class OtaUpdater {
         LOG_INFO("[OTA-HTTP] Heap after check: free=%u (delta=%+d)",
                  (unsigned)heapAfter, (int)delta);
         markCheckComplete(status);
+        if (status == CheckStatus::LOW_HEAP || status == CheckStatus::CHECK_FAILED) {
+            // Don't wait a whole interval after a transient failure.
+            lastCheck_ = now - checkIntervalMs_ + kRetryAfterFailureMs;
+            LOG_INFO("[OTA-HTTP] Will retry in %lu s", kRetryAfterFailureMs / 1000UL);
+        }
     }
 
     bool isEnabled() const { return enabled_; }
@@ -123,6 +128,7 @@ class OtaUpdater {
 
    private:
     static constexpr unsigned long kBootDelayMs = 30UL * 1000UL;
+    static constexpr unsigned long kRetryAfterFailureMs = 5UL * 60UL * 1000UL;
     static constexpr uint32_t kMinHeapForManifest = 14 * 1024;
     static constexpr uint32_t kMinHeapForManualManifest = 13 * 1024;
     static constexpr uint16_t kMinMaxBlockForManifest = 7 * 1024;  // BearSSL needs ~6 KB contiguous
@@ -248,8 +254,19 @@ class OtaUpdater {
             return false;
         }
 
+        // Keep only the top-level fields and our own variant: the parsed
+        // document is alive at the TLS peak, so every byte counts.
+        JsonDocument filter;
+        filter["version"] = true;
+        filter["url"] = true;
+        filter["md5"] = true;
+        filter["size"] = true;
+        if (hwVariant_ && *hwVariant_) {
+            filter["variants"][hwVariant_] = true;
+        }
         JsonDocument doc;
-        DeserializationError err = deserializeJson(doc, http.getStream());
+        DeserializationError err =
+            deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
         sample("after json parse");
         http.end();
         sample("after http.end");
