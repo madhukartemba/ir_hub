@@ -3,20 +3,20 @@
     "v3": {
       "version": "2.1.0",
       "url": "https://ir-hub.pages.dev/binaries/firmware_v3_v2.1.0.bin",
-      "size": 832368,
-      "md5": "0238a5de9fe9c4347ef0b4bac17acb29"
+      "size": 837312,
+      "md5": "7cd824e4ba2ed4ef67f516de70652a12"
     },
     "v0": {
       "version": "2.1.0",
       "url": "https://ir-hub.pages.dev/binaries/firmware_v0_v2.1.0.bin",
-      "size": 832368,
-      "md5": "d9d8706af7e6e0a8da520d45a947fc3d"
+      "size": 837312,
+      "md5": "3ac22d26a53646267c4a821855c05a5a"
     },
     "v1": {
       "version": "2.1.0",
       "url": "https://ir-hub.pages.dev/binaries/firmware_v1_v2.1.0.bin",
-      "size": 832368,
-      "md5": "cfe2f308d3a20e58e28a207df6d8d66a"
+      "size": 837312,
+      "md5": "7b99f36a353d7f3591c8d0db7be982ea"
     }
   }
 }
