@@ -1,22 +1,22 @@
 {
   "variants": {
     "v3": {
-      "version": "2.0.0",
-      "url": "https://ir-hub.pages.dev/binaries/firmware_v3_v2.0.0.bin",
-      "size": 829088,
-      "md5": "292c155cdc501cc746dc875d3bdaa59c"
+      "version": "2.1.0",
+      "url": "https://ir-hub.pages.dev/binaries/firmware_v3_v2.1.0.bin",
+      "size": 832368,
+      "md5": "0238a5de9fe9c4347ef0b4bac17acb29"
     },
     "v0": {
-      "version": "2.0.0",
-      "url": "https://ir-hub.pages.dev/binaries/firmware_v0_v2.0.0.bin",
-      "size": 842640,
-      "md5": "fc6b4b464c4d31bd92014f46f6bcef69"
+      "version": "2.1.0",
+      "url": "https://ir-hub.pages.dev/binaries/firmware_v0_v2.1.0.bin",
+      "size": 832368,
+      "md5": "d9d8706af7e6e0a8da520d45a947fc3d"
     },
     "v1": {
-      "version": "2.0.0",
-      "url": "https://ir-hub.pages.dev/binaries/firmware_v1_v2.0.0.bin",
-      "size": 829088,
-      "md5": "faec77afeead833227bd3390497ea30c"
+      "version": "2.1.0",
+      "url": "https://ir-hub.pages.dev/binaries/firmware_v1_v2.1.0.bin",
+      "size": 832368,
+      "md5": "cfe2f308d3a20e58e28a207df6d8d66a"
     }
   }
 }
