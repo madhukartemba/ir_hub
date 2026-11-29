@@ -5,6 +5,11 @@
 // the small SMD LEDs on v3 sometimes read a 0 as a 1. platformio.ini links with
 // -Wl,--wrap=espShow, which sends Adafruit's call here instead.
 //
+// Every variant uses it. v0 and v1 drive WS2812B 5050 strips (v1 is the dense
+// 144 LED/m one); a 5050 decodes a bit from its high time, and ~320 ns "0" /
+// 700 ns "1" sit inside both the old (400/800 ± 150 ns) and current WS2812B
+// datasheet windows. Strip density doesn't change the timing.
+//
 // The Wi-Fi stack's NMI can still fire while interrupts are masked. If one
 // stretches a high pulse, that bit (and the LED holding it) is wrong. We time
 // every pulse; when one ran long we hold the line low past the latch time and
