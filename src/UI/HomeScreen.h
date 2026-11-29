@@ -14,9 +14,7 @@ class HomeScreen : public Screen {
 
     unsigned long lastActivityTime;
     const unsigned long STATUS_BLANK_TIMEOUT = 10000;  // 10 seconds for status screen blanking
-    const unsigned long LED_BLANK_REFRESH_INTERVAL_MS = 600000;  // re-blank NeoRing when pixels unchanged
     bool isBlanked = false;
-    unsigned long lastLedBlankRefresh = 0;
 
    public:
     void onEnter() override {
@@ -63,17 +61,12 @@ class HomeScreen : public Screen {
             isBlanked = true;
             display.turnOff();
             ledRing.blank();
-            lastLedBlankRefresh = millis();
             LOG_DEBUG("[HomeScreen] Screen blanked due to inactivity on status screen");
             return;  // Don't update display when blanked
         }
 
         if (isBlanked) {
-            if (millis() - lastLedBlankRefresh >= LED_BLANK_REFRESH_INTERVAL_MS) {
-                lastLedBlankRefresh = millis();
-                ledRing.blank();
-            }
-            return;
+            return;  // ring keep-alive (LED_KEEP_ALIVE_MS) re-sends the black frame
         }
 
         display.clear();

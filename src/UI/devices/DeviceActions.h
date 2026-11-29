@@ -22,7 +22,7 @@ class DeviceActions : public Screen {
 
     void onEnter() override {
         LOG_DEBUG("[DeviceActions] onEnter for device %s", device.uuid.c_str());
-        ledRing.breathe(COLOR_INFO_DARK);
+        ledRing.breathe(COLOR_INFO_DARK, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[DeviceActions] onButtonClick");
@@ -81,6 +81,7 @@ class DeviceActions : public Screen {
                     LOG_INFO("[DeviceActions] Sending ON command for device %s",
                              device.uuid.c_str());
                     irManager.sendProtocol(device.onCommand);
+                    syncDeviceState(device, true);
                     ledRing.addAnimation(
                         std::make_unique<ClickSweepOnceAnimation>(NUM_LEDS, SEND_ON_COMMAND_COLOR));
                 } else {
@@ -98,6 +99,7 @@ class DeviceActions : public Screen {
                     LOG_INFO("[DeviceActions] Sending OFF command for device %s",
                              device.uuid.c_str());
                     irManager.sendProtocol(device.offCommand);
+                    syncDeviceState(device, false);
                     ledRing.addAnimation(std::make_unique<ClickSweepOnceAnimation>(
                         NUM_LEDS, SEND_OFF_COMMAND_COLOR));
                 } else {

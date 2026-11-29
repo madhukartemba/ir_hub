@@ -70,7 +70,18 @@ class Display {
 
         if (currentTime - lastUpdateTime < frameDelay) return;
         lastUpdateTime = currentTime;
+        sendIfChanged();
+    }
 
+    // Send the buffer now, skipping the FPS throttle. For screens that only
+    // redraw on input: the new frame shows at once instead of up to 1/fps later.
+    void flush() {
+        if (!display) return;
+        lastUpdateTime = millis();
+        sendIfChanged();
+    }
+
+    void sendIfChanged() {
         uint32_t hash = computeBufferHash();
         if (needsFirstSend || hash != lastBufferHash) {
             display->sendBuffer();

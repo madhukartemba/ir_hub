@@ -356,7 +356,7 @@ class MQTTConnector {
             size_t republished = 0;
             deviceManager.forEachDevice([this, &republished](Device& d) {
                 if (publishDiscovery(d)) {
-                    publishState(d.uuid, false);
+                    publishState(d.uuid, deviceManager.getDeviceState(d.uuid));
                     republished++;
                 }
             });
@@ -466,7 +466,7 @@ class MQTTConnector {
             return;
         }
         publishDiscovery(device);
-        publishState(device.uuid, false);
+        publishState(device.uuid, deviceManager.getDeviceState(device.uuid));
     }
 
     void unregisterDevice(const Device& device) {

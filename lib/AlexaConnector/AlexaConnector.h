@@ -244,7 +244,8 @@ class AlexaConnector {
             [this, uuid = device.uuid, displayName = alexaName](EspalexaDevice* d) {
                 handleDeviceCallback(uuid, displayName, d->getValue());
             },
-            EspalexaDeviceType::dimmable);
+            EspalexaDeviceType::dimmable,
+            deviceManager.getDeviceState(device.uuid) ? 255 : 0);  // restore last state
         if (alexaIdx == 0) {
             LOG_ERROR("[Alexa] addDevice failed for '%s' — likely at "
                       "ESPALEXA_MAXDEVICES (20) cap",

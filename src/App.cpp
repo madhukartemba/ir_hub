@@ -1,7 +1,6 @@
 #include "App.h"
 
 #include "BootSafety.h"
-#include "NeoRing.h"
 #include "OtaDownloaderMode.h"
 #include "PendingOta.h"
 #include "UserPrefs.h"
@@ -99,8 +98,7 @@ void configureRuntimeCallbacks() {
 
     auto onIrRemoteStateChange = [](const Device& device, bool state) {
         LOG_DEBUG("[Hub] Remote state: %s %s", device.name.c_str(), state ? "ON" : "OFF");
-        mqttConnector.syncDeviceState(device.uuid, state);
-        alexaConnector.syncDeviceState(device.uuid, state);
+        syncDeviceState(device, state);
         speaker.beep();
         ledRing.addAnimation(std::make_unique<ClickSweepOnceAnimation>(
             NUM_LEDS, state ? SEND_ON_COMMAND_COLOR : SEND_OFF_COMMAND_COLOR));
@@ -189,8 +187,10 @@ void setup() {
     }
 
     LOG_DEBUG("[Boot] Starting LED ring setup");
-    ledRing.begin(NUM_LEDS, NEOPIXEL_PIN, DISPLAY_DRIVER);
-    ledRing.solid(Color::RoyalBlue);
+    ledRing.begin(NUM_LEDS, NEOPIXEL_PIN, LED_LAYOUT, LED_BACKEND);
+    ledRing.setFps(LED_FPS);
+    ledRing.setKeepAliveMs(LED_KEEP_ALIVE_MS);
+    ledRing.solid(COLOR_INFO_ROYAL);
     ledRing.finishTransition();
     boot_safety::setLedReady(true);
     LOG_DEBUG("[Boot] LED ring initialized");

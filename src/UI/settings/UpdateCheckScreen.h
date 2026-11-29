@@ -10,7 +10,7 @@ class UpdateCheckScreen : public Screen {
         LOG_DEBUG("[UpdateCheckScreen] onEnter");
         enterAtMs = millis();
         checkStarted = false;
-        ledRing.breathe(COLOR_INFO);
+        ledRing.breathe(COLOR_INFO, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[UpdateCheckScreen] onButtonClick - Exit");

@@ -72,7 +72,7 @@ class Settings : public Screen {
         selectedIndex = 0;
         isRestarting = false;
 
-        ledRing.breathe(COLOR_SETTINGS);
+        ledRing.breathe(COLOR_SETTINGS, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[Settings] onButtonClick");

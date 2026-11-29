@@ -12,7 +12,7 @@ class DeviceDeleteConfirmation : public Screen {
 
     void onEnter() override {
         LOG_DEBUG("[DeviceDeleteConfirmation] onEnter for device %s", device.uuid.c_str());
-        ledRing.breathe(COLOR_ERROR_DARK);
+        ledRing.breathe(COLOR_ERROR_DARK, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[DeviceDeleteConfirmation] onButtonClick");

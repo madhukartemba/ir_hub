@@ -6,7 +6,7 @@ class DisableAlexaConfirmation : public Screen {
    public:
     void onEnter() override {
         LOG_DEBUG("[DisableAlexaConfirmation] onEnter");
-        ledRing.breathe(COLOR_WARNING_DARK);
+        ledRing.breathe(COLOR_WARNING_DARK, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[DisableAlexaConfirmation] onButtonClick - Exit");

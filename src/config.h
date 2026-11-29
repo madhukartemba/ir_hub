@@ -14,7 +14,7 @@
 #    define NEOPIXEL_PIN D7
 
 #    define NUM_LEDS 13  // Number of LEDs in the circular strip
-#    define DISPLAY_DRIVER DisplayDriver::FASTLED
+#    define LED_BACKEND Backend::NeoPixel
 
 #    define WIFI_AP_NAME "IRHub V0 Setup"
 #    define WIFI_AP_TIMEOUT 180  // 3 minutes timeout
@@ -35,7 +35,7 @@
 #    define NEOPIXEL_PIN D7
 
 #    define NUM_LEDS 27  // Number of LEDs in the circular strip
-#    define DISPLAY_DRIVER DisplayDriver::NEOPIXEL
+#    define LED_BACKEND Backend::NeoPixel
 
 #    define WIFI_AP_NAME "IRHub V1 Setup"
 #    define WIFI_AP_TIMEOUT 180  // 3 minutes timeout
@@ -56,11 +56,14 @@
 #    define NEOPIXEL_PIN D7
 
 #    define NUM_LEDS 30  // Number of LEDs in the circular strip
-#    define DISPLAY_DRIVER DisplayDriver::NEOPIXEL
+#    define LED_BACKEND Backend::NeoPixel
 
 #    define WIFI_AP_NAME "IRHub V3 Setup"
 #    define WIFI_AP_TIMEOUT 180  // 3 minutes timeout
 
 #endif  // USE_VERSION_3
+
+// The LEDs sit in a closed circle on every hardware variant.
+#define LED_LAYOUT Layout::Ring
 
 #endif  // CONFIG_H

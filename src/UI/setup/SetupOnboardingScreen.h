@@ -84,7 +84,7 @@ class SetupOnboardingScreen : public Screen {
         if (!wifiManager.isSetupInProgress()) {
             if (!timeoutVisualStateApplied) {
                 // Apply once; repeatedly queuing breathe() every frame can fragment heap.
-                ledRing.breathe(COLOR_WARNING);
+                ledRing.breathe(COLOR_WARNING, LED_BREATHE_MIN_BRIGHTNESS);
                 timeoutVisualStateApplied = true;
             }
             drawTimedOut();

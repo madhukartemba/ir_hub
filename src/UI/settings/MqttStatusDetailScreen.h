@@ -6,7 +6,7 @@ class MqttStatusDetailScreen : public Screen {
    public:
     void onEnter() override {
         LOG_DEBUG("[MqttStatusDetailScreen] onEnter");
-        ledRing.breathe(COLOR_INFO_DARK);
+        ledRing.breathe(COLOR_INFO_DARK, LED_BREATHE_MIN_BRIGHTNESS);
         button.setClickCallback([this]() { router.pop(); });
         button.setLongPressCallback([this]() { router.pop(); });
     }

@@ -34,8 +34,79 @@ class DeviceManager {
 
    private:
     const char* storageDir = "/devices";
+    // Last ON/OFF state per device, kept apart from the device files so a
+    // toggle never rewrites the stored IR codes. {"<uuid>": true, ...}
+    static constexpr const char* kStatePath = "/device_state.json";
     DeviceCallback onDeviceAdded;
     DeviceCallback onDeviceRemoved;
+
+    struct StateEntry {
+        String uuid;
+        bool on;
+    };
+    std::vector<StateEntry> states;
+
+    StateEntry* findState(const String& uuid) {
+        for (auto& e : states) {
+            if (e.uuid == uuid) return &e;
+        }
+        return nullptr;
+    }
+
+    void loadStates() {
+        states.clear();
+        if (!LittleFS.exists(kStatePath)) {
+            LOG_INFO("[DeviceManager] No %s yet — all devices start OFF", kStatePath);
+            return;
+        }
+        File f = LittleFS.open(kStatePath, "r");
+        if (!f) {
+            LOG_WARN("[DeviceManager] Could not open %s", kStatePath);
+            return;
+        }
+        JsonDocument doc;
+        DeserializationError err = deserializeJson(doc, f);
+        f.close();
+        if (err || !doc.is<JsonObject>()) {
+            LOG_WARN("[DeviceManager] Bad %s (%s) — all devices start OFF", kStatePath,
+                     err ? err.c_str() : "not an object");
+            return;
+        }
+        for (JsonPair kv : doc.as<JsonObject>()) {
+            String uuid = kv.key().c_str();
+            // Drop entries for devices deleted while the file wasn't updated.
+            if (!LittleFS.exists(String(storageDir) + "/" + uuid + ".json")) continue;
+            states.push_back({uuid, kv.value().as<bool>()});
+        }
+        LOG_INFO("[DeviceManager] Restored state for %u device(s)", (unsigned)states.size());
+    }
+
+    bool saveStates() {
+        JsonDocument doc;
+        for (const auto& e : states) {
+            doc[e.uuid] = e.on;
+        }
+        // Write a temp file and rename over the old one, so a reset mid-write
+        // leaves the previous states instead of a truncated file.
+        const String tmpPath = String(kStatePath) + ".tmp";
+        File f = LittleFS.open(tmpPath, "w");
+        if (!f) {
+            LOG_ERROR("[DeviceManager] Failed to open %s for write", tmpPath.c_str());
+            return false;
+        }
+        size_t written = serializeJson(doc, f);
+        f.close();
+        if (written == 0) {
+            LOG_ERROR("[DeviceManager] Failed to write device states — disk full?");
+            LittleFS.remove(tmpPath);
+            return false;
+        }
+        if (!LittleFS.rename(tmpPath, kStatePath)) {  // littlefs replaces atomically
+            LOG_ERROR("[DeviceManager] Failed to move %s into place", tmpPath.c_str());
+            return false;
+        }
+        return true;
+    }
 
     static String generateUuid() {
         uint32_t a = os_random() ^ (uint32_t)micros();
@@ -116,7 +187,29 @@ class DeviceManager {
         } else {
             LOG_INFO("[DeviceManager] Storage directory exists");
         }
+        loadStates();
         return true;
+    }
+
+    /// Last ON/OFF state recorded for a device (OFF if never set).
+    bool getDeviceState(const String& uuid) {
+        StateEntry* e = findState(uuid);
+        return e != nullptr && e->on;
+    }
+
+    /// Record a device's ON/OFF state; survives reboots. Writes flash only on change.
+    void setDeviceState(const String& uuid, bool on) {
+        StateEntry* e = findState(uuid);
+        if (e != nullptr) {
+            if (e->on == on) return;
+            e->on = on;
+        } else {
+            if (!on) return;  // absent already means OFF
+            states.push_back({uuid, on});
+        }
+        if (saveStates()) {
+            LOG_DEBUG("[DeviceManager] State %s -> %s saved", uuid.c_str(), on ? "ON" : "OFF");
+        }
     }
 
     String addSingleCommandDevice(IRCode command) {
@@ -230,6 +323,13 @@ class DeviceManager {
         bool success = LittleFS.remove(String(storageDir) + "/" + filename);
         if (success) {
             LOG_INFO("[DeviceManager] Device removed from %s", filename.c_str());
+            for (size_t i = 0; i < states.size(); i++) {
+                if (states[i].uuid == snapshot.uuid) {
+                    states.erase(states.begin() + i);
+                    saveStates();
+                    break;
+                }
+            }
             if (onDeviceRemoved) {
                 LOG_DEBUG("[DeviceManager] Triggering onDeviceRemoved callback for device %s",
                           snapshot.uuid.c_str());

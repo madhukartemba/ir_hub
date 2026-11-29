@@ -33,7 +33,7 @@ class AddDevice : public Screen {
         isTimeoutError = false;
         firstCode = IRCode();
         secondCode = IRCode();
-        ledRing.breathe(COLOR_INFO_ROYAL);
+        ledRing.breathe(COLOR_INFO_ROYAL, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[AddDevice] onButtonClick");
@@ -139,15 +139,15 @@ class AddDevice : public Screen {
     }
 
     void setLedRingError() {
-        ledRing.breathe(COLOR_ERROR);
+        ledRing.breathe(COLOR_ERROR, LED_BREATHE_MIN_BRIGHTNESS);
     }
 
     void setLedRingFirstCodeSuccess() {
-        ledRing.breathe(COLOR_SUCCESS);
+        ledRing.breathe(COLOR_SUCCESS, LED_BREATHE_MIN_BRIGHTNESS);
     }
 
     void setLedRingSecondCodeSuccess() {
-        ledRing.breathe(COLOR_SUCCESS);
+        ledRing.breathe(COLOR_SUCCESS, LED_BREATHE_MIN_BRIGHTNESS);
     }
 
     void startRecordingFirst() {

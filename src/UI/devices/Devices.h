@@ -16,7 +16,7 @@ class Devices : public Screen {
         selectedIndex = 0;
         loadDevices();
 
-        ledRing.breathe(COLOR_INFO_LIGHT);
+        ledRing.breathe(COLOR_INFO_LIGHT, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[Devices] onButtonClick");

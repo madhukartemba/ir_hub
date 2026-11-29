@@ -78,6 +78,6 @@ class AuthorEasterEggScreen : public Screen {
 
     void onExit() override {
         LOG_DEBUG("[AuthorEasterEggScreen] onExit");
-        ledRing.breathe(COLOR_SETTINGS);
+        ledRing.breathe(COLOR_SETTINGS, LED_BREATHE_MIN_BRIGHTNESS);
     }
 };

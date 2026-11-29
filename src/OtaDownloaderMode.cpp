@@ -219,9 +219,9 @@ bool downloaderStreamUpdate(WiFiClientSecure& client, const char* url, const cha
     snprintf(installing, sizeof(installing), "Installing v%s", slot.version);
     downloaderShowStatus(installing, "Connecting Wi-Fi");
 
-    ledRing.begin(NUM_LEDS, NEOPIXEL_PIN, DISPLAY_DRIVER);
+    ledRing.begin(NUM_LEDS, NEOPIXEL_PIN, LED_LAYOUT, LED_BACKEND);
     boot_safety::setLedReady(true);
-    ledRing.spinner(COLOR_INFO);
+    ledRing.spinner(5, COLOR_INFO);
 
     WiFi.persistent(false);
     WiFi.mode(WIFI_STA);

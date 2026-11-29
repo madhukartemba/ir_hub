@@ -22,6 +22,8 @@ class MainMenu : public Screen {
     int menuCount = 0;
     const char* menuItems[kMaxMenuItems];
     State menuStates[kMaxMenuItems];
+    // The menu only changes on a click, so draw then and not every loop.
+    bool needsRedraw = true;
 
    public:
     void onEnter() override {
@@ -29,13 +31,15 @@ class MainMenu : public Screen {
         buildMenu();
         selectedIndex = 0;
         currentState = menuStates[0];
-        ledRing.breathe(COLOR_INFO_DARK);
+        needsRedraw = true;
+        ledRing.breathe(COLOR_INFO_DARK, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             // Switch to next state using mod operator.
             LOG_DEBUG("[MainMenu] onButtonClick");
             selectedIndex = (selectedIndex + 1) % menuCount;
             currentState = menuStates[selectedIndex];
+            needsRedraw = true;
         });
 
         button.setLongPressCallback([this]() {
@@ -65,10 +69,13 @@ class MainMenu : public Screen {
     }
 
     void onUpdate() override {
-        // Update display based on current state
+        if (!needsRedraw) {
+            return;
+        }
+        needsRedraw = false;
         display.clear();
         showMenuScreen();
-        display.update();
+        display.flush();
     }
 
     void onExit() override {

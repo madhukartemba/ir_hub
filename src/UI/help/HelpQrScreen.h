@@ -11,7 +11,7 @@ class HelpQrScreen : public Screen {
    public:
     void onEnter() override {
         LOG_DEBUG("[HelpQrScreen] onEnter");
-        ledRing.breathe(COLOR_INFO);
+        ledRing.breathe(COLOR_INFO, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[HelpQrScreen] onButtonClick - Exit");

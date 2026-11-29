@@ -8,7 +8,7 @@ class FactoryResetConfirmation : public Screen {
    public:
     void onEnter() override {
         LOG_DEBUG("[FactoryResetConfirmation] onEnter");
-        ledRing.breathe(COLOR_ERROR);
+        ledRing.breathe(COLOR_ERROR, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[FactoryResetConfirmation] onButtonClick - Exit");

@@ -9,7 +9,7 @@
 #include "Display.h"
 #include "Log.h"
 #include "MqttCredentials.h"
-#include "NeoRing.h"
+#include "LedEngine.h"
 #include "Speaker.h"
 #include "secrets.h"
 
@@ -29,7 +29,7 @@ class WiFiManagerLib {
 
     WiFiManager wifiManager;
     Display& display;
-    NeoRing& ledRing;
+    PixelEngine& ledRing;
     Speaker& speaker;
     bool wifiConnected;
     SetupState setupState = SetupState::IDLE;
@@ -161,7 +161,7 @@ class WiFiManagerLib {
     }
 
    public:
-    WiFiManagerLib(Display& display, NeoRing& ledRing, Speaker& speaker)
+    WiFiManagerLib(Display& display, PixelEngine& ledRing, Speaker& speaker)
         : display(display),
           ledRing(ledRing),
           speaker(speaker),
@@ -308,7 +308,7 @@ class WiFiManagerLib {
             if (!display.isDisplayOn()) {
                 display.turnOn();
             }
-            ledRing.spinner(this->otaColor);
+            ledRing.spinner(5, this->otaColor);
             display.clear();
             display.printCentered("OTA Update", 10);
             display.printCentered("Starting...", 30);

@@ -11,7 +11,7 @@ class ContactQrScreen : public Screen {
    public:
     void onEnter() override {
         LOG_DEBUG("[ContactQrScreen] onEnter");
-        ledRing.breathe(COLOR_INFO);
+        ledRing.breathe(COLOR_INFO, LED_BREATHE_MIN_BRIGHTNESS);
 
         button.setClickCallback([this]() {
             LOG_DEBUG("[ContactQrScreen] onButtonClick - Exit");
